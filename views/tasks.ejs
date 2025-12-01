@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Liste des tâches</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <h1>Liste des tâches</h1>
+
+  <form id="taskForm">
+    <input type="text" name="title" placeholder="Nouvelle tâche" required>
+    <button type="submit">Ajouter</button>
+  </form>
+
+  <ul id="taskList">
+    <% tasks.forEach(task => { %>
+      <li>
+        <span style="text-decoration: <%= task.done ? 'line-through' : 'none' %>;">
+          <%= task.title %>
+        </span>
+        <button onclick="toggleDone(<%= task.id %>)">✔</button>
+        <button onclick="deleteTask(<%= task.id %>)">❌</button>
+      </li>
+    <% }) %>
+  </ul>
+
+<script>
+  const form = document.getElementById('taskForm');
+  const list = document.getElementById('taskList');
+
+  // Ajouter une tâche
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = form.title.value;
+    if (!title) return;
+    const res = await fetch('/api/tasks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title })
+    });
+    if (res.ok) location.reload();
+  });
+
+  // Marquer une tâche comme faite
+  async function toggleDone(id) {
+    const res = await fetch(`/api/tasks/${id}`, { method: 'PUT' });
+    if (res.ok) location.reload();
+  }
+
+  // Supprimer une tâche
+  async function deleteTask(id) {
+    const res = await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+    if (res.ok) location.reload();
+  }
+</script>
+</body>
+</html>
